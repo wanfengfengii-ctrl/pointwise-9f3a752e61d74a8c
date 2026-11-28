@@ -13,6 +13,11 @@ from measure.pages import handle_observe, handle_preview, render_measure_page
 from pieces.catalog import PieceRef, init_piece_catalog, list_shows, register_piece
 from pieces.faces import validate_faces
 from pieces.pages import handle_register, render_piece_form, render_piece_page
+from rework.groups import init_rework_groups
+from rework.intake import init_rework_intake
+from rework.pages import (handle_open, handle_package_download, handle_receive as handle_seal_receive,
+                          handle_release as handle_seal_release, handle_show as handle_seal_show,
+                          render_rework_page, render_teacher_group_page)
 from workbench import (Download, Page, Problem, atomic, create_server, database, form, hidden, html,
                        identifier, input_field, json_object, link, section, serve, url)
 
@@ -63,6 +68,8 @@ def initialize_teacher(path, *, seed=False):
         init_observations(conn)
         init_issue_ledger(conn)
         initialize_exhibit(conn)
+        init_rework_groups(conn)
+        init_rework_intake(conn)
         conn.execute('CREATE TABLE IF NOT EXISTS initialized_workdays(seed TEXT PRIMARY KEY)')
         if seed:
             _install_workday(conn)
@@ -73,7 +80,8 @@ def _home(conn):
     show_links = []
     for show in shows:
         navigation = ' · '.join((link('原片', url('/pieces', show=show)), link('量测与选缝', url('/measure', show=show)),
-                                 link('试缝单', url('/tickets', show=show)), link('点收与交展', url('/exhibit', show=show))))
+                                 link('试缝单', url('/tickets', show=show)), link('点收与交展', url('/exhibit', show=show)),
+                                 link('返缝交展', url('/rework', show=show))))
         show_links.append(f'<li><strong>{html(show)}</strong> {navigation}</li>')
     listing = f'<ul>{"".join(show_links)}</ul>' if show_links else '<p>先登记展样的第一片布</p>'
     return Page('教师校缝台', section('展样', listing) + section('登记原片', render_piece_form())
@@ -100,17 +108,22 @@ def _dispatch(conn, request):
     if route == ('GET', '/'):
         return _home(conn)
     show_pages = {'/pieces': render_piece_page, '/measure': render_measure_page,
-                  '/tickets': _ticket_history, '/exhibit': render_intake_page}
+                  '/tickets': _ticket_history, '/exhibit': render_intake_page, '/rework': render_rework_page}
     if request.method == 'GET' and request.path in show_pages:
         return show_pages[request.path](conn, identifier(values.get('show'), '展样号'))
     if route == ('GET', '/preview'):
         return handle_preview(conn, values, render_issue_confirmation)
     if route == ('POST', '/receive'):
         return handle_receive(conn, request)
+    if route == ('POST', '/rework/receive'):
+        return handle_seal_receive(conn, request)
     handlers = {('POST', '/pieces'): handle_register, ('POST', '/measure'): handle_observe,
                 ('POST', '/issue'): handle_issue_ticket, ('GET', '/ticket'): handle_ticket_download,
                 ('POST', '/requirements'): handle_requirements, ('POST', '/release'): handle_release,
-                ('GET', '/show'): handle_lookup, ('GET', '/received'): handle_received_lookup}
+                ('GET', '/show'): handle_lookup, ('GET', '/received'): handle_received_lookup,
+                ('POST', '/rework/open'): handle_open, ('GET', '/rework/package'): handle_package_download,
+                ('GET', '/rework/group'): lambda conn, values: render_teacher_group_page(conn, values.get('group_id')),
+                ('POST', '/rework/release'): handle_seal_release, ('GET', '/rework/show'): handle_seal_show}
     handler = handlers.get(route)
     if handler is None:
         raise Problem(404, '未知教师台入口')
