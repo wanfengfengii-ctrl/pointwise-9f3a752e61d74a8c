@@ -1,0 +1,38 @@
+{
+  "show": "Q01",
+  "required_tickets": [["A", "C"], ["C", "D"]],
+  "required_face": {"piece_id": "A", "up": "front"},
+  "before_branches": [
+    {"action": "flip", "operation": "F1", "piece_id": "C"},
+    {"action": "sew", "operation": "AC1", "seam": ["A", "C"]},
+    {"action": "flip", "operation": "F2", "piece_id": "A"},
+    {"action": "flip", "operation": "F3", "piece_id": "D"},
+    {"action": "sew", "operation": "CD1", "seam": ["C", "D"]},
+    {"action": "undo", "operation": "U1", "receipt_operation": "AC1"}
+  ],
+  "after_undo": {
+    "blocks": [["A"], ["C", "D"]],
+    "up": {"A": "back", "C": "front", "D": "back"},
+    "active_operations": ["CD1"]
+  },
+  "direct": {
+    "actions": [
+      {"action": "sew", "operation": "AC2", "seam": ["A", "C"]},
+      {"action": "seal", "operation": "S1"}
+    ],
+    "up": {"A": "back", "C": "front", "D": "back"},
+    "active_operations": ["AC2", "CD1"],
+    "can_release": false
+  },
+  "turned": {
+    "actions": [
+      {"action": "flip", "operation": "F4", "piece_id": "A"},
+      {"action": "flip", "operation": "F5", "piece_id": "C"},
+      {"action": "sew", "operation": "AC2", "seam": ["A", "C"]},
+      {"action": "seal", "operation": "S1"}
+    ],
+    "up": {"A": "front", "C": "back", "D": "front"},
+    "active_operations": ["AC2", "CD1"],
+    "can_release": true
+  }
+}

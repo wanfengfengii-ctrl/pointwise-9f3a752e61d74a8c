@@ -1,0 +1,16 @@
+{
+  "seed": "qinghuai-workday-1",
+  "show": "Q01",
+  "pieces": [
+    {"piece_id": "A", "front": "靛布细点", "back": "浅灰疏线", "pattern": "##..\n##..\n..##\n..##"},
+    {"piece_id": "B", "front": "蓝线格纹", "back": "白布短线", "pattern": "####\n....\n####\n...."},
+    {"piece_id": "C", "front": "赭布斜纹", "back": "米布平纹", "pattern": "#...\n.#..\n..#.\n...#"},
+    {"piece_id": "D", "front": "朱布细点", "back": "素布方格", "pattern": "##..\n##..\n..##\n..##"}
+  ],
+  "observations": [
+    {"number": "M-AB", "left": "A", "right": "B", "face": "same"},
+    {"number": "M-BC", "left": "B", "right": "C", "face": "reversed"},
+    {"number": "M-CD", "left": "C", "right": "D", "face": "reversed"}
+  ],
+  "required_seams": [["A", "C"], ["C", "D"]]
+}

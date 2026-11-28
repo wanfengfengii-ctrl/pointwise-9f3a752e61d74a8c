@@ -1,0 +1,9 @@
+{
+  "show": "Q01",
+  "measurement": "M-BC",
+  "reason": "复读原纸时发现翻面标记可能抄反，补记经 D 的两条旁证供校样核对。",
+  "readings": [
+    {"number": "M-AD", "left": "A", "right": "D", "face": "same"},
+    {"number": "M-DC", "left": "D", "right": "C", "face": "reversed"}
+  ]
+}
